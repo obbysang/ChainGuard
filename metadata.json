@@ -1,0 +1,8 @@
+{
+  "name": "ChainGuard MVP - Smart Contract Safety Scanner",
+  "description": "An AI-powered smart contract security auditor that provides plain-English risk assessments and security scores for Web3 users.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
