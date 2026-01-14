@@ -2,7 +2,12 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { SecurityReport, RiskLevel } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+// 🛡️ SENTINEL: SECURITY WARNING
+// Exposing API keys on the client-side is a significant security risk.
+// This key is visible in the browser and can be misused.
+// For production, this call should be moved to a secure backend service
+// to protect the API key.
+const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY || '' });
 
 export async function analyzeContract(address: string, network: string, sourceCode?: string): Promise<SecurityReport> {
   const model = 'gemini-3-pro-preview';
