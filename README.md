@@ -15,6 +15,8 @@ View your app in AI Studio: https://ai.studio/apps/drive/19-Ft6Ejqz_nbuGrasv-_tV
 
 1. Install dependencies:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
+2. Copy the `.env.example` file to `.env.local`:
+   `cp .env.example .env.local`
+3. Set your `VITE_GEMINI_API_KEY` in the `.env.local` file.
+4. Run the app:
    `npm run dev`

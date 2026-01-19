@@ -2,7 +2,12 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { SecurityReport, RiskLevel } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
+if (!GEMINI_API_KEY) {
+  throw new Error("Missing VITE_GEMINI_API_KEY environment variable");
+}
+
+const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
 export async function analyzeContract(address: string, network: string, sourceCode?: string): Promise<SecurityReport> {
   const model = 'gemini-3-pro-preview';
