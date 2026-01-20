@@ -2,7 +2,15 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { SecurityReport, RiskLevel } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+// 🛡️ SECURITY WARNING: Do not expose this key publicly.
+// This key is exposed client-side and should be moved to a backend proxy for production use.
+// For now, it is restricted to localhost development.
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+if (!apiKey) {
+  throw new Error("VITE_GEMINI_API_KEY is not set. Please add it to your .env.local file.");
+}
+
+const ai = new GoogleGenAI({ apiKey });
 
 export async function analyzeContract(address: string, network: string, sourceCode?: string): Promise<SecurityReport> {
   const model = 'gemini-3-pro-preview';
