@@ -2,7 +2,12 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { SecurityReport, RiskLevel } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+// 🛡️ SENTINEL'S NOTE: This key is exposed on the client-side.
+// While Vite's `VITE_` prefix prevents accidental exposure of other variables,
+// this key is still visible in the browser. For production environments,
+// it is STRONGLY recommended to move this API call to a secure backend proxy
+// to protect the key from being compromised.
+const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY || '' });
 
 export async function analyzeContract(address: string, network: string, sourceCode?: string): Promise<SecurityReport> {
   const model = 'gemini-3-pro-preview';
