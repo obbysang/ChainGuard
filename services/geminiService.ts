@@ -1,8 +1,22 @@
 
 import { GoogleGenAI, Type } from "@google/genai";
-import { SecurityReport, RiskLevel } from "../types";
+import { SecurityReport } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+// Security Enhancement: Lazy initialization of the GoogleGenAI instance.
+// This prevents top-level execution errors if the environment variable is missing,
+// allowing the application to render a graceful error UI instead of a silent crash.
+let aiInstance: GoogleGenAI | null = null;
+
+const getAI = () => {
+  if (!aiInstance) {
+    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new Error("VITE_GEMINI_API_KEY is not configured. Check your .env.local file.");
+    }
+    aiInstance = new GoogleGenAI({ apiKey });
+  }
+  return aiInstance;
+};
 
 export async function analyzeContract(address: string, network: string, sourceCode?: string): Promise<SecurityReport> {
   const model = 'gemini-3-pro-preview';
@@ -50,6 +64,7 @@ export async function analyzeContract(address: string, network: string, sourceCo
     }
   `;
 
+  const ai = getAI();
   const response = await ai.models.generateContent({
     model,
     contents: prompt,
