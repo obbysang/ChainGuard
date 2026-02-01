@@ -42,7 +42,15 @@ const Scanner: React.FC<ScannerProps> = ({ onAnalyze, loading, isError }) => {
 
   const handleAnalyze = () => {
     if (!address) return;
-    onAnalyze(address, network);
+
+    // Sentinel: Basic validation to prevent prompt injection and invalid inputs
+    const ethAddressRegex = /^0x[a-fA-F0-9]{40}$/;
+    if (!ethAddressRegex.test(address.trim())) {
+      alert("Please enter a valid Ethereum-style contract address (0x followed by 40 hex characters).");
+      return;
+    }
+
+    onAnalyze(address.trim(), network);
   };
 
   const handlePaste = async () => {
