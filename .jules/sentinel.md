@@ -1,0 +1,4 @@
+## 2025-05-23 - Critical Startup Failure and API Key Exposure
+**Vulnerability:** The application was vulnerable to a silent, unrecoverable crash on startup if the required API key was missing. Additionally, the API key was being exposed to the client-side using a non-standard and insecure 'define' block in Vite configuration, bypassing built-in protections.
+**Learning:** Top-level module initializations (like 'new GoogleGenAI()') execute before React can mount, so any errors there result in a blank screen. This makes debugging and user experience poor in misconfigured environments.
+**Prevention:** Always use lazy initialization for third-party SDKs. Implement an environment check in the application entry point (index.tsx) and render a graceful UI error directly to the DOM before attempting to load the main application components. Use standard 'VITE_' prefixes for client-side environment variables to leverage built-in framework protections.
