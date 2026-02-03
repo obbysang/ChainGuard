@@ -57,6 +57,16 @@ const AppContent: React.FC = () => {
   const [toast, setToast] = useState<{ message: string, type: 'success' | 'error' } | null>(null);
 
   const handleAnalyze = async (address: string, network: string, sourceCode?: string) => {
+    // Security: Validate Ethereum address format to prevent malformed input and basic prompt injection
+    const ethAddressRegex = /^0x[a-fA-F0-9]{40}$/;
+    if (!ethAddressRegex.test(address)) {
+      setToast({
+        message: "Invalid Ethereum address format. Must start with 0x followed by 40 hex characters.",
+        type: 'error'
+      });
+      return;
+    }
+
     setLoading(true);
     setToast(null);
     try {
