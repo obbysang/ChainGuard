@@ -1,11 +1,25 @@
 
 import { GoogleGenAI, Type } from "@google/genai";
-import { SecurityReport, RiskLevel } from "../types";
+import { SecurityReport } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+// Security: Use lazy initialization for the AI client to prevent top-level crashes
+// and handle missing API keys gracefully.
+let genAI: GoogleGenAI | null = null;
+
+function getAI() {
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error('Gemini API key is missing. Please check your environment variables (VITE_GEMINI_API_KEY).');
+  }
+  if (!genAI) {
+    genAI = new GoogleGenAI(apiKey);
+  }
+  return genAI;
+}
 
 export async function analyzeContract(address: string, network: string, sourceCode?: string): Promise<SecurityReport> {
-  const model = 'gemini-3-pro-preview';
+  // Note: Using a standard Gemini 1.5 model name for better reliability
+  const modelName = 'gemini-1.5-pro';
   
   const systemInstruction = `
     You are a blockchain security expert multi-agent system.
@@ -50,11 +64,11 @@ export async function analyzeContract(address: string, network: string, sourceCo
     }
   `;
 
-  const response = await ai.models.generateContent({
-    model,
-    contents: prompt,
-    config: {
-      systemInstruction,
+  const ai = getAI();
+  const model = ai.getGenerativeModel({
+    model: modelName,
+    systemInstruction,
+    generationConfig: {
       responseMimeType: "application/json",
       responseSchema: {
         type: Type.OBJECT,
@@ -105,7 +119,9 @@ export async function analyzeContract(address: string, network: string, sourceCo
     }
   });
 
-  const result = JSON.parse(response.text || '{}');
+  const response = await model.generateContent(prompt);
+  const resultData = await response.response;
+  const result = JSON.parse(resultData.text() || '{}');
   
   return {
     ...result,

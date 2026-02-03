@@ -1,0 +1,4 @@
+## 2024-05-23 - Critical Startup and Environment Configuration Risks
+**Vulnerability:** The application was non-functional due to a missing `<script type="module">` tag in `index.html`, and it used non-standard `process.env` in the browser, which is a fragile pattern in Vite applications. Additionally, top-level SDK initializations caused silent crashes when API keys were missing.
+**Learning:** In Vite/React apps, missing entry points in `index.html` or using `process.env` without proper `define` blocks can lead to blank screens that are hard to debug. Top-level side effects (like SDK instantiation) prevent React from mounting its own error boundaries.
+**Prevention:** Always ensure `index.html` includes the application entry point. Use `import.meta.env.VITE_*` for client-side environment variables. Implement lazy initialization for external services to allow the UI to load and display graceful error states even if configuration is missing.

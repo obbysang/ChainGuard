@@ -12,7 +12,7 @@ interface ScannerProps {
 const EXAMPLES = [
   { name: 'Safe (DAI)', address: '0x6B175474E89094C44Da98b954EedeAC495271d0F', network: 'eth' },
   { name: 'Caution (Token)', address: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2', network: 'eth' },
-  { name: 'Dangerous (Meme)', address: '0x123...example', network: 'polygon' }
+  { name: 'Dangerous (Meme)', address: '0x1234567890123456789012345678901234567890', network: 'polygon' }
 ];
 
 const Scanner: React.FC<ScannerProps> = ({ onAnalyze, loading, isError }) => {
@@ -41,8 +41,9 @@ const Scanner: React.FC<ScannerProps> = ({ onAnalyze, loading, isError }) => {
   }, [loading]);
 
   const handleAnalyze = () => {
-    if (!address) return;
-    onAnalyze(address, network);
+    const trimmedAddress = address.trim();
+    if (!trimmedAddress) return;
+    onAnalyze(trimmedAddress, network);
   };
 
   const handlePaste = async () => {
