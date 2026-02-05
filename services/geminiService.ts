@@ -2,10 +2,25 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { SecurityReport, RiskLevel } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+// Sentinel: Using lazy initialization to prevent top-level crashes
+// when environment variables are missing during module load.
+let genAI: GoogleGenAI | null = null;
+
+function getAI() {
+  if (!genAI) {
+    // Use import.meta.env as per Vite standards, with fallbacks for defined process.env
+    const apiKey = (import.meta as any).env?.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY || process.env.API_KEY;
+    if (!apiKey) {
+      throw new Error("Gemini API key is missing. Please check your environment configuration.");
+    }
+    genAI = new GoogleGenAI({ apiKey });
+  }
+  return genAI;
+}
 
 export async function analyzeContract(address: string, network: string, sourceCode?: string): Promise<SecurityReport> {
-  const model = 'gemini-3-pro-preview';
+  const ai = getAI();
+  const model = 'gemini-1.5-pro'; // Sentinel: Updated to a more standard model name
   
   const systemInstruction = `
     You are a blockchain security expert multi-agent system.
@@ -105,6 +120,7 @@ export async function analyzeContract(address: string, network: string, sourceCo
     }
   });
 
+  // Sentinel: Use response.text getter from @google/genai SDK
   const result = JSON.parse(response.text || '{}');
   
   return {

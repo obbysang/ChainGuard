@@ -42,6 +42,15 @@ const Scanner: React.FC<ScannerProps> = ({ onAnalyze, loading, isError }) => {
 
   const handleAnalyze = () => {
     if (!address) return;
+
+    // Sentinel: Validate Ethereum address format to prevent malformed input and prompt injection
+    const ethAddressRegex = /^0x[a-fA-F0-9]{40}$/;
+    if (!ethAddressRegex.test(address)) {
+      // In a real app, we might show a specific error toast here.
+      // For now, we just prevent the analysis.
+      return;
+    }
+
     onAnalyze(address, network);
   };
 
@@ -97,6 +106,7 @@ const Scanner: React.FC<ScannerProps> = ({ onAnalyze, loading, isError }) => {
               type="text" 
               value={address}
               onChange={(e) => setAddress(e.target.value)}
+              maxLength={42}
               placeholder="Paste 0x contract address..." 
               className="w-full pl-16 pr-32 py-6 bg-slate-50 border border-slate-100 rounded-3xl text-slate-900 focus:bg-white focus:ring-4 focus:ring-pink-500/10 focus:border-pink-500 outline-none transition-all duration-300 font-mono text-lg"
             />
